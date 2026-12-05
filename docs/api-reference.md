@@ -146,6 +146,23 @@ pub fn format_assertions_markdown(out: &mut String, assertions: &[ExtractedAsser
 * `GithubMeta` - Validate and preview repository metadata against GitHub constraints offline
 * `VerifyDb` - Verify application compatibility against schema migration matrix
 * `Site` - One-shot build: compiles documentation and bundles versioned site
+* `Diff` - Diff two exported api-reference.md files for breaking/removed or added public symbols
+* `CheckIpc` - Verify Rust IPC handlers cover every TypeScript invoke/executeSubstrateCommand call
+
+### `struct DiffArgs`
+
+**Fields:**
+
+* `old: PathBuf` - Path to older api-reference.md snapshot
+* `new: PathBuf` - Path to newer api-reference.md snapshot
+* `fail_on_breaking: bool` - Exit non-zero if any public symbol was removed
+
+### `struct CheckIpcArgs`
+
+**Fields:**
+
+* `rust_dir: PathBuf` - Directory containing Rust Tauri IPC handlers (e.g. salig-desktop-ui/src-tauri/src)
+* `ts_dir: PathBuf` - Directory containing TypeScript frontend sources (e.g. salig-desktop-ui/src)
 
 ### `enum DocFormat`
 
@@ -198,6 +215,24 @@ pub fn run_cargo_plugin (cli: CargoCli) -> Result<()>
 
 ~~~rust
 pub fn run_cli(cli: DocversionCli) -> Result<()>
+~~~
+
+### `fn print_push` (impl PushEntry for Vec)
+
+~~~rust
+fn print_push(&mut self, entry: AuditLogEntry)
+~~~
+
+### `fn diff_api_markdown`
+
+~~~rust
+pub fn diff_api_markdown(old_md: &str, new_md: &str) -> (Vec<String>, Vec<String>)
+~~~
+
+### `fn check_ipc_parity`
+
+~~~rust
+pub fn check_ipc_parity(rust_dir: &Path, ts_dir: &Path) -> Result<Vec<String>>
 ~~~
 
 ---
