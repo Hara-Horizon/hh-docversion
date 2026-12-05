@@ -2568,7 +2568,9 @@ fn copy_markdown_to_clipboard(markdown: &str) -> Result<()> {
     for (bin, args) in candidates {
         if let Ok(mut child) = Command::new(bin).args(*args).stdin(Stdio::piped()).spawn() {
             if let Some(mut stdin) = child.stdin.take() {
-                let _ = stdin.write_all(markdown.as_bytes());
+                if let Err(e) = stdin.write_all(markdown.as_bytes()) {
+                    eprintln!("clipboard stdin write warning: {e}");
+                }
             }
             if child.wait().is_ok_and(|s| s.success()) {
                 println!(
@@ -2631,7 +2633,9 @@ fn patch_distribution_versions(dir: &Path, target_version: &str) -> Result<()> {
                 );
 
                 if updated != content {
-                    let _ = fs::write(&p, updated);
+                    if let Err(e) = fs::write(&p, updated) {
+                        eprintln!("docversion write warning ({}): {e}", p.display());
+                    }
                 }
             }
         }

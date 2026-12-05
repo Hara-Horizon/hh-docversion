@@ -100,12 +100,12 @@ fn main() -> ExitCode {
             }
 
             let (md_report, llms_gaps) = render_gap_reports(&all_findings);
-            let _ = std::fs::create_dir_all(&out_dir);
+            std::fs::create_dir_all(&out_dir)?;
             let md_path = out_dir.join("AUDIT_GAP_REPORT.md");
             let llms_path = out_dir.join("llms-gaps.txt");
 
-            std::fs::write(&md_path, md_report).expect("Failed to write AUDIT_GAP_REPORT.md");
-            std::fs::write(&llms_path, llms_gaps).expect("Failed to write llms-gaps.txt");
+            std::fs::write(&md_path, md_report)?;
+            std::fs::write(&llms_path, llms_gaps)?;
 
             println!(
                 "==> hh-docversion audit-claims: {} findings written to {}",

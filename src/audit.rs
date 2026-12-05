@@ -665,32 +665,28 @@ pub fn render_gap_reports(findings: &[GapFinding]) -> (String, String) {
     let mut md = String::new();
     let mut llms = String::new();
 
-    writeln!(md, "# AUDIT_GAP_REPORT — Claim vs. Ground-Truth Verification\n").unwrap();
-    writeln!(llms, "# llms-gaps.txt — Unimplemented & Failed Contract Deliverables\n").unwrap();
+    md.push_str("# AUDIT_GAP_REPORT — Claim vs. Ground-Truth Verification\n\n");
+    llms.push_str("# llms-gaps.txt — Unimplemented & Failed Contract Deliverables\n\n");
 
     if findings.is_empty() {
-        writeln!(md, "All claimed ticket contracts passed AST, Git (`gix`), and test receipt checks.").unwrap();
-        writeln!(llms, "STATUS: CLEAN (0 gaps)").unwrap();
+        md.push_str("All claimed ticket contracts passed AST, Git (`gix`), and test receipt checks.\n");
+        llms.push_str("STATUS: CLEAN (0 gaps)\n");
         return (md, llms);
     }
 
-    writeln!(md, "| Ticket | Severity | Code | Location | Detail |").unwrap();
-    writeln!(md, "| :--- | :--- | :--- | :--- | :--- |").unwrap();
+    md.push_str("| Ticket | Severity | Code | Location | Detail |\n");
+    md.push_str("| :--- | :--- | :--- | :--- | :--- |\n");
 
     for f in findings {
-        writeln!(
-            md,
-            "| `{}` | **{}** | `{}` | `{}` | {} |",
+        md.push_str(&format!(
+            "| `{}` | **{}** | `{}` | `{}` | {} |\n",
             f.ticket_id, f.severity, f.code, f.location, f.detail
-        )
-        .unwrap();
+        ));
 
-        writeln!(
-            llms,
-            "[{}][{}] {} @ {} -> {}",
+        llms.push_str(&format!(
+            "[{}][{}] {} @ {} -> {}\n",
             f.ticket_id, f.severity, f.code, f.location, f.detail
-        )
-        .unwrap();
+        ));
     }
 
     (md, llms)
