@@ -229,7 +229,7 @@ data-theme="ayu"></script><meta name="rustdoc-vars" data-root-path="../../" data
   </div>
 
   <div style="display:flex; align-items:center;">
-    <span class="hh-tag">[REV: <span style="color:var(--hh-fg);">rev.73c6eef</span>]</span>
+    <span class="hh-tag">[REV: <span style="color:var(--hh-fg);">rev.5b91e35</span>]</span>
   </div>
 </div>
 
@@ -3695,55 +3695,85 @@ data-theme="ayu"></script><meta name="rustdoc-vars" data-root-path="../../" data
 <a href=#3399 id=3399 data-nosnippet>3399</a>    <span class="kw">let </span><span class="kw-2">mut </span>missing = std::collections::BTreeSet::new();
 <a href=#3400 id=3400 data-nosnippet>3400</a>    <span class="kw">for </span>tf <span class="kw">in </span>ts_files {
 <a href=#3401 id=3401 data-nosnippet>3401</a>        <span class="kw">let </span>content = std::fs::read_to_string(<span class="kw-2">&amp;</span>tf)<span class="question-mark">?</span>;
-<a href=#3402 id=3402 data-nosnippet>3402</a>        <span class="kw">for </span>marker <span class="kw">in </span>[<span class="string">"executeSubstrateCommand"</span>, <span class="string">"invoke("</span>] {
+<a href=#3402 id=3402 data-nosnippet>3402</a>        <span class="kw">for </span>marker <span class="kw">in </span>[<span class="string">"executeSubstrateCommand"</span>, <span class="string">"invoke"</span>] {
 <a href=#3403 id=3403 data-nosnippet>3403</a>            <span class="kw">let </span><span class="kw-2">mut </span>rest = content.as_str();
 <a href=#3404 id=3404 data-nosnippet>3404</a>            <span class="kw">while let </span><span class="prelude-val">Some</span>(pos) = rest.find(marker) {
 <a href=#3405 id=3405 data-nosnippet>3405</a>                rest = <span class="kw-2">&amp;</span>rest[pos + marker.len()..];
-<a href=#3406 id=3406 data-nosnippet>3406</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(q1) = rest.find(<span class="string">'"'</span>) {
-<a href=#3407 id=3407 data-nosnippet>3407</a>                    <span class="kw">let </span>after_q1 = <span class="kw-2">&amp;</span>rest[q1 + <span class="number">1</span>..];
-<a href=#3408 id=3408 data-nosnippet>3408</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(q2) = after_q1.find(<span class="string">'"'</span>) {
-<a href=#3409 id=3409 data-nosnippet>3409</a>                        <span class="kw">let </span>cmd = <span class="kw-2">&amp;</span>after_q1[..q2];
-<a href=#3410 id=3410 data-nosnippet>3410</a>                        <span class="kw">if </span>!cmd.is_empty()
-<a href=#3411 id=3411 data-nosnippet>3411</a>                            &amp;&amp; cmd.chars().all(|c| c.is_ascii_alphanumeric() || c == <span class="string">'_'</span>)
-<a href=#3412 id=3412 data-nosnippet>3412</a>                            &amp;&amp; !rust_corpus.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"\"{cmd}\""</span>))
-<a href=#3413 id=3413 data-nosnippet>3413</a>                            &amp;&amp; !rust_corpus.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"fn {cmd}"</span>))
-<a href=#3414 id=3414 data-nosnippet>3414</a>                        {
-<a href=#3415 id=3415 data-nosnippet>3415</a>                            missing.insert(cmd.to_string());
-<a href=#3416 id=3416 data-nosnippet>3416</a>                        }
-<a href=#3417 id=3417 data-nosnippet>3417</a>                    }
-<a href=#3418 id=3418 data-nosnippet>3418</a>                }
-<a href=#3419 id=3419 data-nosnippet>3419</a>            }
-<a href=#3420 id=3420 data-nosnippet>3420</a>        }
-<a href=#3421 id=3421 data-nosnippet>3421</a>    }
-<a href=#3422 id=3422 data-nosnippet>3422</a>    <span class="prelude-val">Ok</span>(missing.into_iter().collect())
-<a href=#3423 id=3423 data-nosnippet>3423</a>}
-<a href=#3424 id=3424 data-nosnippet>3424</a>
-<a href=#3425 id=3425 data-nosnippet>3425</a><span class="kw">fn </span>execute_check_ipc(args: CheckIpcArgs) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
-<a href=#3426 id=3426 data-nosnippet>3426</a>    <span class="kw">let </span>missing = check_ipc_parity(<span class="kw-2">&amp;</span>args.rust_dir, <span class="kw-2">&amp;</span>args.ts_dir)<span class="question-mark">?</span>;
-<a href=#3427 id=3427 data-nosnippet>3427</a>    <span class="kw">if </span>missing.is_empty() {
-<a href=#3428 id=3428 data-nosnippet>3428</a>        <span class="macro">println!</span>(<span class="string">"==&gt; docversion check-ipc: OK (all TS IPC commands matched in Rust)"</span>);
-<a href=#3429 id=3429 data-nosnippet>3429</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
-<a href=#3430 id=3430 data-nosnippet>3430</a>    }
-<a href=#3431 id=3431 data-nosnippet>3431</a>    <span class="kw">for </span>m <span class="kw">in </span><span class="kw-2">&amp;</span>missing {
-<a href=#3432 id=3432 data-nosnippet>3432</a>        <span class="macro">println!</span>(<span class="string">"  MISSING RUST IPC HANDLER: {m}"</span>);
-<a href=#3433 id=3433 data-nosnippet>3433</a>    }
-<a href=#3434 id=3434 data-nosnippet>3434</a>    <span class="macro">anyhow::bail!</span>(
-<a href=#3435 id=3435 data-nosnippet>3435</a>        <span class="string">"IPC parity check failed: {} unmatched TS command(s)"</span>,
-<a href=#3436 id=3436 data-nosnippet>3436</a>        missing.len()
-<a href=#3437 id=3437 data-nosnippet>3437</a>    );
-<a href=#3438 id=3438 data-nosnippet>3438</a>}
-<a href=#3439 id=3439 data-nosnippet>3439</a>
-<a href=#3440 id=3440 data-nosnippet>3440</a><span class="attr">#[cfg(test)]
-<a href=#3441 id=3441 data-nosnippet>3441</a></span><span class="kw">mod </span>docversion_v2_tests {
-<a href=#3442 id=3442 data-nosnippet>3442</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#3443 id=3443 data-nosnippet>3443</a>
-<a href=#3444 id=3444 data-nosnippet>3444</a>    <span class="attr">#[test]
-<a href=#3445 id=3445 data-nosnippet>3445</a>    </span><span class="kw">fn </span>diff_detects_removed_breaking_symbol() {
-<a href=#3446 id=3446 data-nosnippet>3446</a>        <span class="kw">let </span>old = <span class="string">"#### `fn stable_fn`\n#### `fn removed_fn`\n"</span>;
-<a href=#3447 id=3447 data-nosnippet>3447</a>        <span class="kw">let </span>new = <span class="string">"#### `fn stable_fn`\n#### `fn added_fn`\n"</span>;
-<a href=#3448 id=3448 data-nosnippet>3448</a>        <span class="kw">let </span>(removed, added) = diff_api_markdown(old, new);
-<a href=#3449 id=3449 data-nosnippet>3449</a>        <span class="macro">assert_eq!</span>(removed, <span class="macro">vec!</span>[<span class="string">"#### `fn removed_fn`"</span>]);
-<a href=#3450 id=3450 data-nosnippet>3450</a>        <span class="macro">assert_eq!</span>(added, <span class="macro">vec!</span>[<span class="string">"#### `fn added_fn`"</span>]);
+<a href=#3406 id=3406 data-nosnippet>3406</a>                <span class="kw">let </span><span class="kw-2">mut </span>trimmed = rest.trim_start();
+<a href=#3407 id=3407 data-nosnippet>3407</a>                <span class="kw">if </span>trimmed.starts_with(<span class="string">'&lt;'</span>) {
+<a href=#3408 id=3408 data-nosnippet>3408</a>                    <span class="kw">let </span><span class="kw-2">mut </span>depth = <span class="number">0usize</span>;
+<a href=#3409 id=3409 data-nosnippet>3409</a>                    <span class="kw">let </span><span class="kw-2">mut </span>end_idx = <span class="prelude-val">None</span>;
+<a href=#3410 id=3410 data-nosnippet>3410</a>                    <span class="kw">for </span>(idx, ch) <span class="kw">in </span>trimmed.char_indices() {
+<a href=#3411 id=3411 data-nosnippet>3411</a>                        <span class="kw">if </span>ch == <span class="string">'&lt;' </span>{
+<a href=#3412 id=3412 data-nosnippet>3412</a>                            depth += <span class="number">1</span>;
+<a href=#3413 id=3413 data-nosnippet>3413</a>                        } <span class="kw">else if </span>ch == <span class="string">'&gt;' </span>{
+<a href=#3414 id=3414 data-nosnippet>3414</a>                            depth = depth.saturating_sub(<span class="number">1</span>);
+<a href=#3415 id=3415 data-nosnippet>3415</a>                            <span class="kw">if </span>depth == <span class="number">0 </span>{
+<a href=#3416 id=3416 data-nosnippet>3416</a>                                end_idx = <span class="prelude-val">Some</span>(idx + <span class="number">1</span>);
+<a href=#3417 id=3417 data-nosnippet>3417</a>                                <span class="kw">break</span>;
+<a href=#3418 id=3418 data-nosnippet>3418</a>                            }
+<a href=#3419 id=3419 data-nosnippet>3419</a>                        }
+<a href=#3420 id=3420 data-nosnippet>3420</a>                    }
+<a href=#3421 id=3421 data-nosnippet>3421</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(ei) = end_idx {
+<a href=#3422 id=3422 data-nosnippet>3422</a>                        trimmed = trimmed[ei..].trim_start();
+<a href=#3423 id=3423 data-nosnippet>3423</a>                    }
+<a href=#3424 id=3424 data-nosnippet>3424</a>                }
+<a href=#3425 id=3425 data-nosnippet>3425</a>                <span class="kw">let </span><span class="prelude-val">Some</span>(after_paren) = trimmed.strip_prefix(<span class="string">'('</span>) <span class="kw">else </span>{
+<a href=#3426 id=3426 data-nosnippet>3426</a>                    <span class="kw">continue</span>;
+<a href=#3427 id=3427 data-nosnippet>3427</a>                };
+<a href=#3428 id=3428 data-nosnippet>3428</a>                <span class="kw">let </span>arg_start = after_paren.trim_start();
+<a href=#3429 id=3429 data-nosnippet>3429</a>                <span class="kw">let </span>quote_ch = <span class="kw">if </span>arg_start.starts_with(<span class="string">'"'</span>) {
+<a href=#3430 id=3430 data-nosnippet>3430</a>                    <span class="prelude-val">Some</span>(<span class="string">'"'</span>)
+<a href=#3431 id=3431 data-nosnippet>3431</a>                } <span class="kw">else if </span>arg_start.starts_with(<span class="string">'\''</span>) {
+<a href=#3432 id=3432 data-nosnippet>3432</a>                    <span class="prelude-val">Some</span>(<span class="string">'\''</span>)
+<a href=#3433 id=3433 data-nosnippet>3433</a>                } <span class="kw">else </span>{
+<a href=#3434 id=3434 data-nosnippet>3434</a>                    <span class="prelude-val">None
+<a href=#3435 id=3435 data-nosnippet>3435</a>                </span>};
+<a href=#3436 id=3436 data-nosnippet>3436</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(q) = quote_ch {
+<a href=#3437 id=3437 data-nosnippet>3437</a>                    <span class="kw">let </span>after_q1 = <span class="kw-2">&amp;</span>arg_start[<span class="number">1</span>..];
+<a href=#3438 id=3438 data-nosnippet>3438</a>                    <span class="kw">if let </span><span class="prelude-val">Some</span>(q2) = after_q1.find(q) {
+<a href=#3439 id=3439 data-nosnippet>3439</a>                        <span class="kw">let </span>cmd = <span class="kw-2">&amp;</span>after_q1[..q2];
+<a href=#3440 id=3440 data-nosnippet>3440</a>                        <span class="kw">if </span>!cmd.is_empty()
+<a href=#3441 id=3441 data-nosnippet>3441</a>                            &amp;&amp; cmd.chars().all(|c| c.is_ascii_alphanumeric() || c == <span class="string">'_'</span>)
+<a href=#3442 id=3442 data-nosnippet>3442</a>                            &amp;&amp; !rust_corpus.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"\"{cmd}\""</span>))
+<a href=#3443 id=3443 data-nosnippet>3443</a>                            &amp;&amp; !rust_corpus.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"fn {cmd}"</span>))
+<a href=#3444 id=3444 data-nosnippet>3444</a>                        {
+<a href=#3445 id=3445 data-nosnippet>3445</a>                            missing.insert(cmd.to_string());
+<a href=#3446 id=3446 data-nosnippet>3446</a>                        }
+<a href=#3447 id=3447 data-nosnippet>3447</a>                    }
+<a href=#3448 id=3448 data-nosnippet>3448</a>                }
+<a href=#3449 id=3449 data-nosnippet>3449</a>            }
+<a href=#3450 id=3450 data-nosnippet>3450</a>        }
 <a href=#3451 id=3451 data-nosnippet>3451</a>    }
-<a href=#3452 id=3452 data-nosnippet>3452</a>}
+<a href=#3452 id=3452 data-nosnippet>3452</a>    <span class="prelude-val">Ok</span>(missing.into_iter().collect())
+<a href=#3453 id=3453 data-nosnippet>3453</a>}
+<a href=#3454 id=3454 data-nosnippet>3454</a>
+<a href=#3455 id=3455 data-nosnippet>3455</a><span class="kw">fn </span>execute_check_ipc(args: CheckIpcArgs) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+<a href=#3456 id=3456 data-nosnippet>3456</a>    <span class="kw">let </span>missing = check_ipc_parity(<span class="kw-2">&amp;</span>args.rust_dir, <span class="kw-2">&amp;</span>args.ts_dir)<span class="question-mark">?</span>;
+<a href=#3457 id=3457 data-nosnippet>3457</a>    <span class="kw">if </span>missing.is_empty() {
+<a href=#3458 id=3458 data-nosnippet>3458</a>        <span class="macro">println!</span>(<span class="string">"==&gt; docversion check-ipc: OK (all TS IPC commands matched in Rust)"</span>);
+<a href=#3459 id=3459 data-nosnippet>3459</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+<a href=#3460 id=3460 data-nosnippet>3460</a>    }
+<a href=#3461 id=3461 data-nosnippet>3461</a>    <span class="kw">for </span>m <span class="kw">in </span><span class="kw-2">&amp;</span>missing {
+<a href=#3462 id=3462 data-nosnippet>3462</a>        <span class="macro">println!</span>(<span class="string">"  MISSING RUST IPC HANDLER: {m}"</span>);
+<a href=#3463 id=3463 data-nosnippet>3463</a>    }
+<a href=#3464 id=3464 data-nosnippet>3464</a>    <span class="macro">anyhow::bail!</span>(
+<a href=#3465 id=3465 data-nosnippet>3465</a>        <span class="string">"IPC parity check failed: {} unmatched TS command(s)"</span>,
+<a href=#3466 id=3466 data-nosnippet>3466</a>        missing.len()
+<a href=#3467 id=3467 data-nosnippet>3467</a>    );
+<a href=#3468 id=3468 data-nosnippet>3468</a>}
+<a href=#3469 id=3469 data-nosnippet>3469</a>
+<a href=#3470 id=3470 data-nosnippet>3470</a><span class="attr">#[cfg(test)]
+<a href=#3471 id=3471 data-nosnippet>3471</a></span><span class="kw">mod </span>docversion_v2_tests {
+<a href=#3472 id=3472 data-nosnippet>3472</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#3473 id=3473 data-nosnippet>3473</a>
+<a href=#3474 id=3474 data-nosnippet>3474</a>    <span class="attr">#[test]
+<a href=#3475 id=3475 data-nosnippet>3475</a>    </span><span class="kw">fn </span>diff_detects_removed_breaking_symbol() {
+<a href=#3476 id=3476 data-nosnippet>3476</a>        <span class="kw">let </span>old = <span class="string">"#### `fn stable_fn`\n#### `fn removed_fn`\n"</span>;
+<a href=#3477 id=3477 data-nosnippet>3477</a>        <span class="kw">let </span>new = <span class="string">"#### `fn stable_fn`\n#### `fn added_fn`\n"</span>;
+<a href=#3478 id=3478 data-nosnippet>3478</a>        <span class="kw">let </span>(removed, added) = diff_api_markdown(old, new);
+<a href=#3479 id=3479 data-nosnippet>3479</a>        <span class="macro">assert_eq!</span>(removed, <span class="macro">vec!</span>[<span class="string">"#### `fn removed_fn`"</span>]);
+<a href=#3480 id=3480 data-nosnippet>3480</a>        <span class="macro">assert_eq!</span>(added, <span class="macro">vec!</span>[<span class="string">"#### `fn added_fn`"</span>]);
+<a href=#3481 id=3481 data-nosnippet>3481</a>    }
+<a href=#3482 id=3482 data-nosnippet>3482</a>}
 </code></pre></div></section></main></body></html>
