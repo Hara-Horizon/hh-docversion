@@ -3399,13 +3399,43 @@ pub fn check_ipc_parity(rust_dir: &Path, ts_dir: &Path) -> Result<Vec<String>> {
     let mut missing = std::collections::BTreeSet::new();
     for tf in ts_files {
         let content = std::fs::read_to_string(&tf)?;
-        for marker in ["executeSubstrateCommand", "invoke("] {
+        for marker in ["executeSubstrateCommand", "invoke"] {
             let mut rest = content.as_str();
             while let Some(pos) = rest.find(marker) {
                 rest = &rest[pos + marker.len()..];
-                if let Some(q1) = rest.find('"') {
-                    let after_q1 = &rest[q1 + 1..];
-                    if let Some(q2) = after_q1.find('"') {
+                let mut trimmed = rest.trim_start();
+                if trimmed.starts_with('<') {
+                    let mut depth = 0usize;
+                    let mut end_idx = None;
+                    for (idx, ch) in trimmed.char_indices() {
+                        if ch == '<' {
+                            depth += 1;
+                        } else if ch == '>' {
+                            depth = depth.saturating_sub(1);
+                            if depth == 0 {
+                                end_idx = Some(idx + 1);
+                                break;
+                            }
+                        }
+                    }
+                    if let Some(ei) = end_idx {
+                        trimmed = trimmed[ei..].trim_start();
+                    }
+                }
+                let Some(after_paren) = trimmed.strip_prefix('(') else {
+                    continue;
+                };
+                let arg_start = after_paren.trim_start();
+                let quote_ch = if arg_start.starts_with('"') {
+                    Some('"')
+                } else if arg_start.starts_with('\'') {
+                    Some('\'')
+                } else {
+                    None
+                };
+                if let Some(q) = quote_ch {
+                    let after_q1 = &arg_start[1..];
+                    if let Some(q2) = after_q1.find(q) {
                         let cmd = &after_q1[..q2];
                         if !cmd.is_empty()
                             && cmd.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
